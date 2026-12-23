@@ -85,75 +85,75 @@ gcc -O3 -o search_range extension/search_range.c -lm
 `model.c` samples n uniformly in each interval and averages the probability that every
 pair fails. Each pair starts from the Landau-Ramanujan density of sums of two squares and
 gets the exact local factor at 2 (the odd part of r must be 1 mod 4) and at every prime
-p == 3 (mod 4) up to 131 (p must not divide r exactly once). The sampler is seeded, so the
-output below is reproducible; +- is one standard error of the Monte Carlo mean.
+p == 3 (mod 4) up to 131 (p must not divide r exactly once). The sampler is seeded and uses
+integer arithmetic, so the output below is reproducible whatever the compiler flags; +- is
+one standard error of the Monte Carlo mean.
 
 ```
 $ gcc -O3 -o model extension/model.c -lm
 $ ./model 20000000 1.0 0 1e8 2e9 1e10 5.1e10 1e11 3e11 1e12 3e12 1e13    # about 8 min
-[1e+08,2e+09) mean P 5.891e-11 +- 6.6e-12  expected 0.1119 +- 0.013  (largest single-sample share 0.08)  (already searched)
-[2e+09,1e+10) mean P 2.025e-11 +- 3.1e-12  expected 0.162 +- 0.025  (largest single-sample share 0.10)
-[1e+10,5.1e+10) mean P 6.398e-12 +- 5.3e-13  expected 0.2623 +- 0.022  (largest single-sample share 0.04)
-[5.1e+10,1e+11) mean P 4.061e-12 +- 4.3e-13  expected 0.199 +- 0.021  (largest single-sample share 0.08)
-[1e+11,3e+11) mean P 3.565e-12 +- 5.1e-13  expected 0.7131 +- 0.1  (largest single-sample share 0.09)
-[3e+11,1e+12) mean P 2.474e-12 +- 9.5e-13  expected 1.732 +- 0.67  (largest single-sample share 0.34)
-[1e+12,3e+12) mean P 6.658e-13 +- 1.1e-13  expected 1.332 +- 0.22  (largest single-sample share 0.12)
-[3e+12,1e+13) mean P 1.407e-13 +- 1.5e-14  expected 0.9848 +- 0.1  (largest single-sample share 0.05)
-sum from 2e9: 5.384
+[1e+08,2e+09) mean P 5.502e-11 +- 1.1e-11  expected 0.1045 +- 0.022  (largest single-sample share 0.20)  (already searched)
+[2e+09,1e+10) mean P 2.022e-11 +- 2.8e-12  expected 0.1618 +- 0.023  (largest single-sample share 0.09)
+[1e+10,5.1e+10) mean P 8.170e-12 +- 1.2e-12  expected 0.335 +- 0.051  (largest single-sample share 0.12)
+[5.1e+10,1e+11) mean P 4.278e-12 +- 4.0e-13  expected 0.2096 +- 0.02  (largest single-sample share 0.04)
+[1e+11,3e+11) mean P 4.282e-12 +- 1.2e-12  expected 0.8565 +- 0.24  (largest single-sample share 0.21)
+[3e+11,1e+12) mean P 1.366e-12 +- 1.7e-13  expected 0.9563 +- 0.12  (largest single-sample share 0.07)
+[1e+12,3e+12) mean P 6.184e-13 +- 9.6e-14  expected 1.237 +- 0.19  (largest single-sample share 0.09)
+[3e+12,1e+13) mean P 2.665e-13 +- 7.6e-14  expected 1.865 +- 0.53  (largest single-sample share 0.23)
+sum from 2e9: 5.621
 ```
 
 | interval | expected | found |
 |---|---:|---:|
-| [10^8, 2*10^9) | 0.11 +- 0.01 | 1 |
-| [2*10^9, 10^10) | 0.16 +- 0.03 | 0 |
-| [10^10, 5.1*10^10) | 0.26 +- 0.02 | 1 |
-| [5.1*10^10, 10^11) | 0.20 +- 0.02 | 0 |
-| [10^11, 3*10^11) | 0.71 +- 0.10 | 0 |
-| [3*10^11, 10^12) | 1.73 +- 0.67 | 3 |
-| [10^12, 3*10^12) | 1.33 +- 0.22 | 0 |
-| [3*10^12, 10^13) | 0.98 +- 0.10 | not searched |
-| **[2*10^9, 3*10^12)** | **4.40 +- 0.71** | **4** |
+| [10^8, 2*10^9) | 0.10 +- 0.02 | 1 |
+| [2*10^9, 10^10) | 0.16 +- 0.02 | 0 |
+| [10^10, 5.1*10^10) | 0.34 +- 0.05 | 1 |
+| [5.1*10^10, 10^11) | 0.21 +- 0.02 | 0 |
+| [10^11, 3*10^11) | 0.86 +- 0.24 | 0 |
+| [3*10^11, 10^12) | 0.96 +- 0.12 | 3 |
+| [10^12, 3*10^12) | 1.24 +- 0.19 | 0 |
+| [3*10^12, 10^13) | 1.86 +- 0.53 | not searched |
+| **[2*10^9, 3*10^12)** | **3.76 +- 0.33** | **4** |
 
-The total is less certain than its standard error suggests. A smaller run gives less for
-the same range:
+A smaller run gives a somewhat lower total for the same range:
 
 ```
 $ ./model 3000000 1.0 0 1e8 2e9 3e11 1e12 3e12 1e13
-[1e+08,2e+09) mean P 8.591e-11 +- 3.4e-11  expected 0.1632 +- 0.065  (largest single-sample share 0.38)  (already searched)
-[2e+09,3e+11) mean P 4.038e-12 +- 8.6e-13  expected 1.203 +- 0.26  (largest single-sample share 0.18)
-[3e+11,1e+12) mean P 1.027e-12 +- 1.7e-13  expected 0.7192 +- 0.12  (largest single-sample share 0.10)
-[1e+12,3e+12) mean P 3.445e-13 +- 6.1e-14  expected 0.6891 +- 0.12  (largest single-sample share 0.15)
-[3e+12,1e+13) mean P 1.144e-13 +- 2.1e-14  expected 0.8011 +- 0.15  (largest single-sample share 0.13)
-sum from 2e9: 3.412
+[1e+08,2e+09) mean P 4.187e-11 +- 6.3e-12  expected 0.07955 +- 0.012  (largest single-sample share 0.10)  (already searched)
+[2e+09,3e+11) mean P 3.045e-12 +- 3.7e-13  expected 0.9075 +- 0.11  (largest single-sample share 0.06)
+[3e+11,1e+12) mean P 1.021e-12 +- 1.4e-13  expected 0.7145 +- 0.1  (largest single-sample share 0.08)
+[1e+12,3e+12) mean P 7.246e-13 +- 2.3e-13  expected 1.449 +- 0.46  (largest single-sample share 0.29)
+[3e+12,1e+13) mean P 1.562e-13 +- 5.9e-14  expected 1.093 +- 0.41  (largest single-sample share 0.37)
+sum from 2e9: 4.164
 ```
 
-Here [2*10^9, 3*10^12) gets 2.61 instead of 4.40. The average is carried by rare,
-heavily obstructed n (see the largest single-sample share), so it converges slowly and the
-standard errors are themselves uncertain. Under either run four exceptions is an
-unremarkable count: P(X >= 4) = 0.27 and 0.64 for a Poisson count.
+Here [2*10^9, 3*10^12) gets 3.07 +- 0.48 instead of 3.76 +- 0.33. The average
+is carried by rare, heavily obstructed n (see the largest single-sample share), so it
+converges slowly. Under either run four exceptions is an unremarkable count:
+P(X >= 4) = 0.37 and 0.52 for a Poisson count.
 
 The model can be tested against a number the search counts exactly: how many n the shifts
 <= 2*10^5 leave uncovered, which are the survivors of `search_segment.c`.
 
 ```
 $ ./model 3000000 1.0 200000
-[1e+08,4e+08) mean P 2.547e-05 +- 5.7e-07  expected 7641 +- 1.7e+02  (largest single-sample share 0.01)  (already searched)
-[4e+08,2e+09) mean P 4.097e-05 +- 7.1e-07  expected 6.556e+04 +- 1.1e+03  (largest single-sample share 0.01)  (already searched)
-[2e+09,1e+10) mean P 6.239e-05 +- 6.6e-07  expected 4.991e+05 +- 5.3e+03  (largest single-sample share 0.00)
-[1e+10,5.1e+10) mean P 9.287e-05 +- 9.7e-07  expected 3.808e+06 +- 4e+04  (largest single-sample share 0.00)
-[5.1e+10,1e+11) mean P 1.121e-04 +- 9.4e-07  expected 5.494e+06 +- 4.6e+04  (largest single-sample share 0.00)
-[1e+11,3e+11) mean P 1.367e-04 +- 1.0e-06  expected 2.734e+07 +- 2e+05  (largest single-sample share 0.00)
-[3e+11,1e+12) mean P 1.711e-04 +- 1.1e-06  expected 1.198e+08 +- 7.8e+05  (largest single-sample share 0.00)
-[1e+12,1e+13) mean P 2.417e-04 +- 1.3e-06  expected 2.175e+09 +- 1.2e+07  (largest single-sample share 0.00)
-[1e+13,1e+14) mean P 3.423e-04 +- 1.6e-06  expected 3.081e+10 +- 1.4e+08  (largest single-sample share 0.00)
-sum from 2e9: 3.314e+10
+[1e+08,4e+08) mean P 2.569e-05 +- 5.5e-07  expected 7706 +- 1.6e+02  (largest single-sample share 0.01)  (already searched)
+[4e+08,2e+09) mean P 4.251e-05 +- 7.0e-07  expected 6.801e+04 +- 1.1e+03  (largest single-sample share 0.01)  (already searched)
+[2e+09,1e+10) mean P 6.149e-05 +- 6.2e-07  expected 4.919e+05 +- 5e+03  (largest single-sample share 0.00)
+[1e+10,5.1e+10) mean P 9.304e-05 +- 8.2e-07  expected 3.815e+06 +- 3.4e+04  (largest single-sample share 0.00)
+[5.1e+10,1e+11) mean P 1.132e-04 +- 8.7e-07  expected 5.546e+06 +- 4.3e+04  (largest single-sample share 0.00)
+[1e+11,3e+11) mean P 1.360e-04 +- 9.6e-07  expected 2.719e+07 +- 1.9e+05  (largest single-sample share 0.00)
+[3e+11,1e+12) mean P 1.704e-04 +- 1.0e-06  expected 1.193e+08 +- 7.3e+05  (largest single-sample share 0.00)
+[1e+12,1e+13) mean P 2.400e-04 +- 1.2e-06  expected 2.16e+09 +- 1.1e+07  (largest single-sample share 0.00)
+[1e+13,1e+14) mean P 3.410e-04 +- 1.5e-06  expected 3.069e+10 +- 1.3e+08  (largest single-sample share 0.00)
+sum from 2e9: 3.3e+10
 ```
 
 | interval | model | counted by `search_segment.c` |
 |---|---:|---:|
 | [2*10^9, 5.1*10^10) | 4.31 million | 4,169,415 |
-| [5.1*10^10, 10^11) | 5.49 million | 5,414,849 |
-| [10^11, 3*10^11) | 27.3 million | 26,797,897 |
+| [5.1*10^10, 10^11) | 5.55 million | 5,414,849 |
+| [10^11, 3*10^11) | 27.2 million | 26,797,897 |
 
 ## Files
 

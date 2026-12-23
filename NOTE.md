@@ -143,19 +143,18 @@ The estimate was too small. Beyond 2*10^9 it raised a single average failure
 probability, 1 - 0.7642/sqrt(ln n), to the power K(n) and multiplied the result by
 about 2 (`analysis/model.py`, step 5). But whether a pair can succeed depends on the
 residues of r, and the average of P(every pair fails) over n is carried by rare,
-heavily obstructed n such as n0 (Section 4.2), which one average density cannot
-see. A model that instead averages over random n and applies, pair by pair, the
-exact local factor at 2 and at every prime p == 3 (mod 4) up to 131
-(`extension/model.c`) expects 2.6 or 4.4 exceptions in [2*10^9, 3*10^12), in runs with
-3 and 20 million samples per interval; the rare n that the old estimate missed also
-make the sample mean converge slowly. Four were
-found, one below 3*10^11 and three in [3*10^11, 10^12); for a Poisson count,
-P(X >= 4) is 0.27 or 0.64 under the two runs. The same model also
-predicts a quantity the search counts exactly, the number of n left uncovered by
-the shifts B(c) + B(d) <= 2*10^5 alone: 4.31 million against 4,169,415 counted on
-[2*10^9, 5.1*10^10), 5.49 million against 5,414,849 on [5.1*10^10, 10^11), and
-27.3 million against 26,797,897 on [10^11, 3*10^11). It expects about one
-further exception in [3*10^12, 10^13) (0.8 and 1.0 in the two runs).
+heavily obstructed n such as n0 (Section 4.2), which one average density cannot see.
+A model that instead averages over random n and applies, pair by pair, the exact
+local factor at 2 and at every prime p == 3 (mod 4) up to 131 (`extension/model.c`)
+expects 3.1 or 3.8 exceptions in [2*10^9, 3*10^12), in runs with 3 and 20 million
+samples per interval; the rare n that the old estimate missed also make the sample
+mean converge slowly. Four were found, one below 3*10^11 and three in [3*10^11,
+10^12); for a Poisson count, P(X >= 4) is 0.37 or 0.52 under the two runs. The same
+model also predicts a quantity the search counts exactly, the number of n left
+uncovered by the shifts B(c) + B(d) <= 2*10^5 alone: 4.31 million against 4,169,415
+counted on [2*10^9, 5.1*10^10), 5.55 million against 5,414,849 on [5.1*10^10,
+10^11), and 27.2 million against 26,797,897 on [10^11, 3*10^11). It expects one or
+two further exceptions in [3*10^12, 10^13) (1.1 and 1.9 in the two runs).
 
 The v1.0.1 corollary (scan only classes with small F(n)) is withdrawn in the form
 given. The new exceptions have F(n) = 52, 60, 62 and 54 free pairs out of
