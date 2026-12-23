@@ -118,4 +118,5 @@ for bp in [b for b in bps if b>lo][:200]:
     lo=bp; K+=1
     if lo>10**14: break
 print(f"[5] naive E[#exceptions, n>2e9] ~ {T:.4f}  (refined ~x2: {2.1*T:.3f})")
-print("    => n0 = 800322180 is plausibly the unique counterexample, ever.")
+print("    (v1.0.1 read this as evidence that n0 is the only counterexample; an exhaustive")
+print("     search to 3e12 found four more, see NOTE.md section 4.4 and extension/)")

@@ -12,10 +12,18 @@ The proof of the claim is finite and self-contained: 136 explicit prime-power
 certificates, checkable in 0.02 s by a standard-library-only program that trusts
 neither the searcher nor its author.
 
+**Update (December 2026).** An exhaustive extension of the search to `3*10^12`
+found four more values with `a(n) = 0`: `29,828,941,947`, `367,705,314,396`,
+`609,055,593,159` and `941,804,542,812`. Each is proven by explicit certificates
+that a standard-library-only checker validates, and the search shows that together
+with `800,322,180` they are the only exceptions with `1 < n < 3*10^12`. The v1.0.1
+heuristic that `800,322,180` is the only counterexample was wrong (NOTE.md §4.4).
+Details in [`extension/`](extension/).
+
 ## Structure
 - `searcher/search.c` — self-contained searcher: 6.1 s / 500 MB single-core for the
   full `[1, 2*10^9]` scan on an Apple M4 (third independent implementation;
-  re-finds the unique exception). The scan uses **152** shifts: `B(16) = 1166803110`
+  re-finds the only exception in that range). The scan uses **152** shifts: `B(16) = 1166803110`
   is below `2*10^9`, even though it exceeds `n` itself
 - `verifier/verify.py` — independent verification (sympy factorization; seconds)
 - `certificates/certificates.json` — 136 machine-checkable certificates: for each
@@ -26,8 +34,11 @@ neither the searcher nor its author.
 - `analysis/forced_table.py` — generates + verifies the Lemma 4.1 table: 106 of 136
   pairs are excluded by residues alone (`mod 8*9*49*361`)
 - `analysis/obstruction.py`, `analysis/model.py` — heuristic model: obstruction
-  amplification ~1.3*10^4; heuristically the unique counterexample, ever (NOTE.md §4)
+  amplification ~1.3*10^4 (NOTE.md §4; its v1.0.1 uniqueness prediction failed, §4.4)
 - `tests/` — pytest suite, including a regression test for the `B(16)` cutoff
+- `extension/` — the December 2026 search to `3*10^12`: certificates for the four
+  further counterexamples, a checker for any `n`, two separately written search
+  programs, cross-check programs, the heuristic model of NOTE.md §4.4, the search log
 
 ## Reproduce
 ```
@@ -37,6 +48,9 @@ python3 analysis/forced_table.py
 python3 analysis/model.py           # requires numpy + sympy; ~2-3 min
 pytest tests/ -q
 gcc -O3 -o search searcher/search.c && ./search 2000000000
+for f in extension/certificates/*.json; do python3 extension/check_certificates.py "$f"; done
+gcc -O3 -o search_range extension/search_range.c -lm
+./search_range 300000000000 400000000000   # ~2 min; finds 367705314396
 ```
 
 ## Changes since v1.0.0
@@ -53,7 +67,8 @@ Cite the corrected release — v1.0.1, DOI [10.5281/zenodo.21863408](https://doi
 DOI, which always resolves to the newest version.
 
 ## Status
-- [ ] OEIS comment submitted / accepted
+- [x] OEIS comment for `n = 800,322,180` (Aug 10 2026)
+- [ ] OEIS comment for the four further counterexamples
 - [ ] Author (Z.-W. Sun) notified
 - [ ] Research note published
 
