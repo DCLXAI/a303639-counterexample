@@ -1,6 +1,11 @@
 # A counterexample to a representation conjecture of Sun (OEIS A303639)
 *(research note — 4-6쪽 분량 목표)*
 
+> **Update, December 2026.** An exhaustive search to 3*10^12 found four further
+> counterexamples (Proposition 3 below; `extension/`). The uniqueness conjecture of
+> v1.0.1 is false and is withdrawn in Section 4.4. Theorem 1, Proposition 2 and the
+> 136 certificates are unaffected.
+
 ## 1. The conjecture
 OEIS A303639 (Zhi-Wei Sun, Apr 27 2018) counts representations
 a(n) = #{ (a,b,c,d) : n = a^2 + b^2 + C(2c+1,c) + C(2d+1,d), a <= b, c <= d, all >= 0 }.
@@ -34,6 +39,18 @@ a(n) = 0.
 Proposition 2 rests on the exhaustive scan of Section 3, not on certificates,
 and is stated as a computational result.
 
+**Proposition 3 (computational, December 2026).** The integers n with
+1 < n < 3*10^12 and a(n) = 0 are exactly
+
+    800322180, 29828941947, 367705314396, 609055593159, 941804542812.
+
+That each of the four new values has a(n) = 0 is proven by explicit certificates
+(`extension/certificates/`), validated by `extension/check_certificates.py`, a
+standard-library checker that re-derives the pair list from n. That the list is
+complete rests on the exhaustive search described in `extension/README.md`: two
+separately written programs agree on [2*10^9, 3*10^11), and one of them covers
+[3*10^11, 3*10^12).
+
 ## 3. Method and performance
 Bitset shift-OR coverage over [1, N], N = 2*10^9, single core:
 base = { a^2 + b^2 <= N } filled by the direct double loop (~pi/8 * N ~ 7.9*10^8
@@ -55,7 +72,7 @@ The result has three independent implementations: the original discovery search,
 a from-scratch rewrite (`searcher/search.c`, timings above), and the
 factorization-based verifier (`verifier/verify.py`); all agree.
 
-## 4. Why the counterexample exists here — and why it is probably unique
+## 4. Why the counterexample exists here, and how many more to expect
 
 ### 4.1 A rigorous local obstruction (Lemma)
 
@@ -114,22 +131,44 @@ Validation: for 300 random n in the same class the model predicts a mean of
 (max 143; no full exception, as expected). Refined
 E[#exceptions in [4e8, 2e9]] ~ 0.041; observing exactly one is a ~4% event.
 
-### 4.4 Uniqueness (heuristic conjecture)
+### 4.4 Uniqueness: a prediction that failed
 
-The per-n exception probability decays superpolynomially — K(n) ~ (log_4 n)^2/2
-qualifying pairs against a density decaying only as 1/sqrt(ln n) — so the tail
-expectation converges: E[#exceptions, n > 2*10^9] ~ 0.007 (naive) to ~0.014
-(refined), essentially exhausted by 10^12.
+Version 1.0.1 argued here that the per-n exception probability decays fast enough
+for the tail expectation to converge, estimated E[#exceptions, n > 2*10^9] ~ 0.007
+(naive) to ~0.014 (refined), and conjectured that n = 800322180 is the only
+integer n > 1 with a(n) = 0. The conjecture is false: the exhaustive search of
+Proposition 3 found four further exceptions below 3*10^12.
 
-**Conjecture.** n = 800322180 is the only integer n > 1 with a(n) = 0.
+The estimate was too small. Beyond 2*10^9 it raised a single average failure
+probability, 1 - 0.7642/sqrt(ln n), to the power K(n) and multiplied the result by
+about 2 (`analysis/model.py`, step 5). But whether a pair can succeed depends on the
+residues of r, and the average of P(every pair fails) over n is carried by rare,
+heavily obstructed n such as n0 (Section 4.2), which one average density cannot see.
+A model that instead averages over random n and applies, pair by pair, the exact
+local factor at 2 and at every prime p == 3 (mod 4) up to 131 (`extension/model.c`)
+expects 3.1 or 3.8 exceptions in [2*10^9, 3*10^12), in runs with 3 and 20 million
+samples per interval; the rare n that the old estimate missed also make the sample
+mean converge slowly. Four were found, one below 3*10^11 and three in [3*10^11,
+10^12); for a Poisson count, P(X >= 4) is 0.37 or 0.52 under the two runs. The same
+model also predicts a quantity the search counts exactly, the number of n left
+uncovered by the shifts B(c) + B(d) <= 2*10^5 alone: 4.31 million against 4,169,415
+counted on [2*10^9, 5.1*10^10), 5.55 million against 5,414,849 on [5.1*10^10,
+10^11), and 27.2 million against 26,797,897 on [10^11, 3*10^11). It expects one or
+two further exceptions in [3*10^12, 10^13) (1.1 and 1.9 in the two runs).
 
-**Corollary (targeted search).** Any search beyond 2*10^9 need only scan classes
-with small F(n), a >100x reduction of the search space.
+The v1.0.1 corollary (scan only classes with small F(n)) is withdrawn in the form
+given. The new exceptions have F(n) = 52, 60, 62 and 54 free pairs out of
+K(n) = 189, 230, 231 and 231, so the threshold F(n) <= 30 of Section 6.3 would have
+missed all four. Their free fractions F/K = 0.28, 0.26, 0.27 and 0.23 are still well
+below the 0.41 of a random n (Section 4.2: 58.32/143.9), so local obstruction remains
+the main reason exceptions occur. A threshold on F(n)/K(n) rather than on F(n) is
+the natural repair; its yield has not been measured.
 
-*(Caveats: 4.3-4.4 rest on independence heuristics beyond the forced classes;
-class-probability sampling error ~2x; all numbers reproducible via
-analysis/model.py and analysis/forced_table.py, seeded. Nothing in 4.2-4.4
-enters the proof of Theorem 1.)*
+*(Caveats: 4.3-4.4 rest on independence heuristics beyond the local factors. The
+figures of 4.2-4.3 are reproducible via analysis/model.py and
+analysis/forced_table.py, seeded; those of this section via extension/model.c,
+whose commands and output are in extension/README.md. Nothing in 4.2-4.4 enters
+the proof of Theorem 1 or the certificates of Proposition 3.)*
 
 ## 5. Verification and reproducibility
 
@@ -142,6 +181,9 @@ enters the proof of Theorem 1.)*
 - `analysis/forced_table.py` — generates and verifies the Lemma 4.1 table.
 - `analysis/obstruction.py`, `analysis/model.py` — Section 4 statistics.
 - `tests/` — pytest suite; `.github/workflows/test.yml` — CI.
+- `extension/` — Proposition 3: certificates for the four further exceptions, a
+  checker for any n, the two search programs, cross-checks, the model of
+  Section 4.4 and the search log.
 
 ### 5.2 Certificate format
 `certificates.json` holds `n`, `count`, and a list of records
@@ -271,13 +313,14 @@ by a reader who trusts neither the searcher nor its author. We would encourage
 the same separation for related conjectures in this family.
 
 ### 6.3 Beyond 2*10^9
-Lemma 4.1 turns into a search strategy. Since a counterexample must have small
-F(n), and F(n) is computable from n mod M by pure residue arithmetic without
-touching a^2 + b^2, a search can filter candidates by F(n) first and run the
-expensive coverage test only on the survivors. In the sampled range, requiring
-F(n) <= 30 retains about 2*10^-5 of all n. The heuristic of Section 4.4 predicts
-this will find nothing, which is precisely why it is worth running: it is a cheap
-falsifiable prediction.
+Lemma 4.1 suggested a search strategy. F(n) is computable from n mod M by pure
+residue arithmetic without touching a^2 + b^2, so a search can filter candidates by
+F(n) first and run the expensive coverage test only on the survivors. In the sampled
+range, requiring F(n) <= 30 retains about 2*10^-5 of all n. Version 1.0.1 predicted
+that such a search would find nothing and called that a cheap falsifiable
+prediction. It was falsified by the exhaustive search of Proposition 3, whose four
+new exceptions all have F(n) between 52 and 62 and would have been missed by the
+filter (Section 4.4).
 
 ### 6.4 On AI assistance
 The search, the certificate construction and this note were produced by the

@@ -10,6 +10,8 @@ jobs:
       - run: pip install numpy sympy pytest
       - name: Machine-check all 136 certificates (stdlib only)
         run: python certificates/check_certificates.py certificates/certificates.json
+      - name: Machine-check the certificates of the four further counterexamples (stdlib only)
+        run: for f in extension/certificates/*.json; do python extension/check_certificates.py "$f"; done
       - name: Verify Lemma 4.1 table (deterministic)
         run: python analysis/forced_table.py
       - name: Test suite (incl. match against official OEIS data)
@@ -26,3 +28,10 @@ jobs:
           grep -q 'k = 0\.\.16' err.txt
           grep -q '152 shifts done' err.txt
           [ "$(cat out.txt)" = "COUNTEREXAMPLE n=800322180" ]
+      - name: Build extension/search_range.c and re-find the four further counterexamples
+        run: |
+          gcc -O3 -o search_range extension/search_range.c -lm
+          for n in 29828941947 367705314396 609055593159 941804542812; do
+            ./search_range $((n - 5000000)) $((n + 5000000)) | tee range.txt
+            grep -qx "EXCEPTION $n" range.txt
+          done

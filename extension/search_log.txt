@@ -1,0 +1,73 @@
+# A303639 extension search log, December 2026
+#
+# An exception is an n with a(n) = 0: no representation n = a^2 + b^2 + B(c) + B(d), B(k) = binomial(2k+1, k).
+# Both programs print one EXCEPTION line per exception and one RANGE line per run; [LO, HI) is half-open.
+# search_segment.c: "survivors" = n left uncovered by the 55 shifts B(c) + B(d) <= 2*10^5 (bitmap stage);
+#   every survivor is then decided exactly by complete trial division against the larger shifts.
+# search_range.c: "survivors" = n left uncovered by the shifts <= 2,704,156 (bitmap stage); "full" = survivors
+#   that the quick test (small primes + deterministic Miller-Rabin) could not settle and that were re-checked
+#   against every shift by complete trial division. Run times are single-threaded, 2-core cloud machine.
+
+## search_segment.c (first program): [2*10^9, 3*10^11)
+EXCEPTION 29828941947
+RANGE 2000000000 51000000000 exceptions 1  survivors 4169415  340s
+RANGE 51000000000 100000000000 exceptions 0  survivors 5414849  429s
+RANGE 100000000000 200000000000 exceptions 0  survivors 12711981  1099s
+RANGE 200000000000 300000000000 exceptions 0  survivors 14085916  1283s
+
+## search_range.c (second program): [2, 2*10^9) and [2*10^9, 3*10^12)
+EXCEPTION 800322180
+RANGE 2 2000000000 exceptions 1  survivors 1126 full 1  2s
+EXCEPTION 29828941947
+RANGE 2000000000 150000000000 exceptions 1  survivors 390272 full 52  149s
+RANGE 150000000000 300000000000 exceptions 0  survivors 566039 full 50  155s
+EXCEPTION 367705314396
+RANGE 300000000000 400000000000 exceptions 1  survivors 426563 full 22  111s
+RANGE 400000000000 500000000000 exceptions 0  survivors 455047 full 24  138s
+RANGE 500000000000 600000000000 exceptions 0  survivors 480192 full 25  113s
+EXCEPTION 609055593159
+RANGE 600000000000 700000000000 exceptions 1  survivors 500727 full 32  119s
+RANGE 700000000000 800000000000 exceptions 0  survivors 517540 full 26  123s
+RANGE 800000000000 900000000000 exceptions 0  survivors 536611 full 47  129s
+EXCEPTION 941804542812
+RANGE 900000000000 1000000000000 exceptions 1  survivors 551366 full 37  122s
+RANGE 1000000000000 1100000000000 exceptions 0  survivors 565438 full 27  132s
+RANGE 1100000000000 1200000000000 exceptions 0  survivors 577829 full 15  125s
+RANGE 1200000000000 1300000000000 exceptions 0  survivors 589900 full 9  126s
+RANGE 1300000000000 1400000000000 exceptions 0  survivors 602948 full 16  132s
+RANGE 1400000000000 1500000000000 exceptions 0  survivors 611281 full 12  135s
+RANGE 1500000000000 1600000000000 exceptions 0  survivors 623072 full 12  133s
+RANGE 1600000000000 1700000000000 exceptions 0  survivors 631897 full 16  140s
+RANGE 1700000000000 1800000000000 exceptions 0  survivors 640502 full 20  139s
+RANGE 1800000000000 1900000000000 exceptions 0  survivors 648378 full 16  152s
+RANGE 1900000000000 2000000000000 exceptions 0  survivors 656277 full 15  154s
+RANGE 2000000000000 2100000000000 exceptions 0  survivors 667506 full 9  159s
+RANGE 2100000000000 2200000000000 exceptions 0  survivors 672691 full 10  120s
+RANGE 2200000000000 2300000000000 exceptions 0  survivors 680930 full 10  118s
+RANGE 2300000000000 2400000000000 exceptions 0  survivors 687533 full 19  119s
+RANGE 2400000000000 2500000000000 exceptions 0  survivors 695141 full 24  135s
+RANGE 2500000000000 2600000000000 exceptions 0  survivors 699905 full 19  135s
+RANGE 2600000000000 2700000000000 exceptions 0  survivors 706855 full 19  144s
+RANGE 2700000000000 2800000000000 exceptions 0  survivors 712950 full 16  148s
+RANGE 2800000000000 2900000000000 exceptions 0  survivors 719478 full 26  139s
+RANGE 2900000000000 3000000000000 exceptions 0  survivors 724449 full 9  138s
+# the RANGE lines above tile [2*10^9, 3*10^12) without gaps or overlaps; n = 3*10^12 itself was not searched
+
+## cross-check: check mode of search_range.c (./search_range LO HI CAP, lines "S n") against
+## crosscheck_factoring.c (trial division only), same window and same shift cap
+MATCH [4194000, 4500000) cap 600: 2772 uncovered n, identical lists
+MATCH [29828800000, 29829100000) cap 5000: 1790 uncovered n, identical lists
+MATCH [299999700000, 300000000000) cap 2000: 3236 uncovered n, identical lists
+MATCH [999999000000, 1000001000000) cap 2704156: 12 uncovered n, identical lists
+MATCH [2199023100000, 2199023400000) cap 2000: 3837 uncovered n, identical lists
+MATCH [3474749600000, 3474749700000) cap 3000: 1116 uncovered n, identical lists
+MATCH [5000000000000, 5000001000000) cap 200000: 230 uncovered n, identical lists
+MATCH [9999999800000, 10000000000000) cap 2000: 3247 uncovered n, identical lists
+
+## exceptions found, all re-checked: certificates valid (check_certificates.py), every pair fails and n - 1, n + 1
+## are representable (enumerate_check.c)
+EXCEPTION 800322180
+EXCEPTION 29828941947
+EXCEPTION 367705314396
+EXCEPTION 609055593159
+EXCEPTION 941804542812
